@@ -1,29 +1,19 @@
+# Basketball Dribble Analysis with YOLOv8
 
-# Basketball Dribbling Analysis
+Counts dribbles in a video of a player, splits them by hand, counts hand-to-hand transitions and infers the dominant hand, using a custom-trained **YOLOv8 oriented-bounding-box** detector.
 
-## Overview
+## Pipeline
+1. **Dataset:** 156 frames annotated in Roboflow with four classes (ball, floor, left hand, right hand); auto-orientation, 640×640 resize, grayscale, and 3× augmentation (rotation, shear, blur, salt-and-pepper noise).
+2. **Training:** YOLOv8m fine-tuned for 20 epochs with [Ultralytics](https://github.com/ultralytics/ultralytics). Validation mAP@0.5: **0.967** overall (ball 0.995, floor 0.995, left hand 0.918, right hand 0.961).
+3. **Inference:** per-frame detections on the dribbling video, saved as YOLO label files.
+4. **Event logic:** per frame, distances from ball centre to floor, left-hand and right-hand boxes; the closest contact in a short window becomes an event (`b` bounce, `lh`, `rh`). Counting patterns such as `lh, b, rh` gives hand transitions.
 
-This repository focuses on applying computer vision techniques to analyze a basketball dribbling sequence captured in a video. The primary objectives include determining the total count of dribbles, quantifying dribbles performed by each hand individually, and keeping a record of ball transitions between the player's hands during the dribbling sequence and lastly determine weather the person is right handed or left handed.
+## Output (`results.txt`)
+Total bounces, dribbles per hand, transitions between hands and the dominant hand.
 
-## Dataset Preparation
+> **Note (2026 review):** label files are now read in frame order (numeric sort). The figures in `results.txt` were produced by the original run, which read files in directory order, so they should be regenerated before being quoted.
 
-The dataset, obtained through the [Roboflow](https://roboflow.com/) platform, consists of 156 images. Annotations for the "Ball," "Floor," "Left Hand," and "Right Hand" were provided in YOLOv8 Oriented Object Detection format. Pre-processing involved auto-orientation, resizing, and augmentation to enhance the dataset's variability.
+## Run
+Open `Analysis.ipynb`, set your Roboflow API key and the local paths, and run the cells in order.
 
-## Model Training
-
-The YOLOv8 model was trained on the annotated dataset using the [Ultralytics](https://github.com/ultralytics/yolov5) library. Training metrics, including Mean Average Precision (MAP), demonstrated the model's proficiency in object detection tasks.
-
-## Model Inference
-
-The trained model was applied to a video capturing basketball dribbling. The resulting predictions were visualized and analyzed to understand the player's interactions with the ball.
-
-## Results and Analysis
-
-The analysis involved calculating distances between key points such as the ball center, hand bottom center, and floor center. Events, including bounces and hand dribbles, were identified based on these distances. Transitions between hands were also counted, providing insights into the player's dribbling patterns.
-
-## Conclusion
-
-This repository serves as a comprehensive guide to analyzing basketball dribbling through computer vision techniques. The provided code and analysis can be adapted for similar projects or serve as a starting point for further exploration in sports analytics. Feel free to explore the code, experiment, and contribute to enhance the capabilities of this analysis. If you have any questions or feedback, please don't hesitate to reach out.
-
->>>>>>> f916bc21c32bcac1cf39dd2a8530b37965886b22
-Happy coding! 🏀✨
+**Stack:** Python · Ultralytics YOLOv8 (OBB) · Roboflow · pandas
